@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pizza Clicker 🍕</title>
+<style>
+body { font-family: Arial; text-align: center; background:#222; color:white; }
+button { padding:12px 20px; margin:8px; border:none; border-radius:10px; cursor:pointer; }
+#pizzaBtn { background:orange; font-size:20px; }
+.upgrade { background:#444; color:white; }
+</style>
+</head>
+<body>
+
+<h1>🍕 Pizza Clicker</h1>
+<p>Ready Pizzas: <span id="pizzas">0</span> / 6,000,000</p>
+<p>Cooking: <span id="cooking">0</span></p>
+<p>Clicks: <span id="clicks">0</span>/200</p>
+
+<button id="pizzaBtn">Click to Cook</button>
+
+<h2>Upgrades</h2>
+
+<div>
+<p>Ovens (<span id="ovens">0</span>)</p>
+<button class="upgrade" onclick="buyOven()">Buy Oven (<span id="ovenCost">10</span>)</button>
+</div>
+
+<div>
+<p>Pizza Chefs (<span id="chefs">0</span>)</p>
+<button class="upgrade" onclick="buyChef()">Hire Chef (<span id="chefCost">100</span>)</button>
+</div>
+
+<div>
+<p>Factories (<span id="factories">0</span>)</p>
+<button class="upgrade" onclick="buyFactory()">Build Factory (<span id="factoryCost">1000</span>)</button>
+</div>
+
+<div>
+<p>Delivery Fleets (<span id="fleets">0</span>)</p>
+<button class="upgrade" onclick="buyFleet()">Buy Fleet (<span id="fleetCost">10000</span>)</button>
+</div>
+
+<script>
+let pizzas = 0; // ready pizzas
+let clicks = 0;
+let cookingQueue = []; // timestamps when pizzas will be ready
+
+let ovens = 0, ovenCost = 10;
+let chefs = 0, chefCost = 100;
+let factories = 0, factoryCost = 1000;
+let fleets = 0, fleetCost = 10000;
+
+const COOK_TIME = 600000; // 10 minutes in ms
+
+// clicking
+pizzaBtn.onclick = () => {
+    clicks++;
+    if(clicks >= 200){
+        addPizzaToQueue(1);
+        clicks = 0;
+    }
+};
+
+function addPizzaToQueue(amount){
+    const now = Date.now();
+    for(let i=0;i<amount;i++){
+        cookingQueue.push(now + COOK_TIME);
+    }
+}
+
+// upgrades
+function buyOven(){ if(pizzas>=ovenCost){ pizzas-=ovenCost; ovens++; ovenCost=Math.floor(ovenCost*1.5);} }
+function buyChef(){ if(pizzas>=chefCost){ pizzas-=chefCost; chefs++; chefCost=Math.floor(chefCost*1.6);} }
+function buyFactory(){ if(pizzas>=factoryCost){ pizzas-=factoryCost; factories++; factoryCost=Math.floor(factoryCost*1.7);} }
+function buyFleet(){ if(pizzas>=fleetCost){ pizzas-=fleetCost; fleets++; fleetCost=Math.floor(fleetCost*2);} }
+
+// production adds to cooking queue
+setInterval(()=>{
+    let produced = ovens*1 + chefs*5 + factories*25 + fleets*100;
+    if(produced > 0){
+        addPizzaToQueue(produced);
+    }
+},1000);
+
+// check cooking completion
+setInterval(()=>{
+    const now = Date.now();
+    while(cookingQueue.length > 0 && cookingQueue[0] <= now){
+        pizzas++;
+        cookingQueue.shift();
+    }
+},200);
+
+// UI
+setInterval(()=>{
+    pizzasEl.innerText = pizzas;
+    cookingEl.innerText = cookingQueue.length;
+    clicksEl.innerText = clicks;
+    ovensEl.innerText = ovens;
+    chefsEl.innerText = chefs;
+    factoriesEl.innerText = factories;
+    fleetsEl.innerText = fleets;
+    ovenCostEl.innerText = ovenCost;
+    chefCostEl.innerText = chefCost;
+    factoryCostEl.innerText = factoryCost;
+    fleetCostEl.innerText = fleetCost;
+},100);
+
+// references
+const pizzasEl = document.getElementById('pizzas');
+const cookingEl = document.getElementById('cooking');
+const clicksEl = document.getElementById('clicks');
+const ovensEl = document.getElementById('ovens');
+const chefsEl = document.getElementById('chefs');
+const factoriesEl = document.getElementById('factories');
+const fleetsEl = document.getElementById('fleets');
+const ovenCostEl = document.getElementById('ovenCost');
+const chefCostEl = document.getElementById('chefCost');
+const factoryCostEl = document.getElementById('factoryCost');
+const fleetCostEl = document.getElementById('fleetCost');
+
+// win
+setInterval(()=>{
+    if(pizzas>=6000000){
+        alert('YOU MADE 6 MILLION PIZZAS 🍕🔥');
+    }
+},1000);
+</script>
+
+</body>
+</html>
